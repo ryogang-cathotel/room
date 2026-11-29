@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จองห้องพัก เหมียวเหมียว เรียวกัง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6efe6;--card:#ffffff;--ink:#2b2a28;--mute:#7a6f63;--teal:#3b6e7a;--on-teal:#ffffff;--tan:#c1a888;--ok:#e3f1ee;--low:#fff1d6;--full:#ece7e1;--line:#06c755;--range:#cfe3e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1b19;--card:#2a2724;--ink:#f2ece4;--mute:#b3a898;--teal:#7fb5c2;--on-teal:#14282d;--ok:#1f3a38;--low:#4a3b1c;--full:#34302c;--range:#2d4a52}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1b19;--card:#2a2724;--ink:#f2ece4;--mute:#b3a898;--teal:#7fb5c2;--on-teal:#14282d;--ok:#1f3a38;--low:#4a3b1c;--full:#34302c;--range:#2d4a52}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai","Loma","Sarabun",system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:460px;margin:0 auto;padding:18px 14px 32px}
+h1{font-size:1.25rem;margin:0 0 2px;color:var(--teal)}
+.sub{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+.card{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.nav b{font-size:1.05rem}
+.nav button{border:0;background:var(--ok);color:var(--teal);width:38px;height:38px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:.78rem;color:var(--mute);padding:4px 0}
+.day{aspect-ratio:1/1.08;border:0;border-radius:12px;background:var(--ok);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.day small{font-size:.62rem;color:var(--mute)}
+.day.low{background:var(--low)}
+.day.full{background:var(--full);color:var(--mute);text-decoration:line-through;cursor:default}
+.day.full small{text-decoration:none}
+.day.past{background:transparent;color:var(--mute);opacity:.4;cursor:default}
+.day.inr{background:var(--range)}
+.day.sel{background:var(--teal);color:var(--on-teal)}
+.day.sel small{color:var(--on-teal)}
+.pad{visibility:hidden}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.sum{margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px dashed var(--tan)}
+.row:last-of-type{border-bottom:0}
+.step{display:flex;align-items:center;gap:12px}
+.step button{border:0;background:var(--ok);color:var(--teal);width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer}
+.msg{color:#b4472f;font-size:.85rem;min-height:1.2em;margin:6px 0 0}
+.cta{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:999px;padding:14px;margin-top:10px;background:var(--line);color:#fff}
+.cta.off{background:var(--full);color:var(--mute);pointer-events:none}
+.note{color:var(--mute);font-size:.78rem;margin-top:10px}
+.orow{display:flex;gap:8px;margin:8px 0}
+.ob{flex:1;border:0;border-radius:12px;padding:10px 6px;background:var(--ok);color:var(--teal);font:inherit;font-weight:700;cursor:pointer}
+.ob.pri{width:100%;background:var(--teal);color:var(--on-teal)}
+.ob:disabled{opacity:.4;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🐱 จองห้องพัก เหมียวเหมียว เรียวกัง</h1>
+  <p class="sub">เลือกวันเช็คอินและเช็คเอาท์ แล้วส่งคำขอจองทาง LINE</p>
+  <div class="card">
+    <div class="nav"><button id="prev" aria-label="เดือนก่อน">‹</button><b id="title"></b><button id="next" aria-label="เดือนถัดไป">›</button></div>
+    <div class="grid" id="dow"></div>
+    <div class="grid" id="days"></div>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>ว่าง</span>
+      <span><i style="background:var(--low)"></i>เหลือน้อย</span>
+      <span><i style="background:var(--full)"></i>เต็ม</span>
+      <span><i style="background:var(--teal)"></i>วันที่เลือก</span>
+    </div>
+  </div>
+  <div class="card sum">
+    <div class="row"><span>เช็คอิน</span><b id="ci">-</b></div>
+    <div class="row"><span>เช็คเอาท์</span><b id="co">-</b></div>
+    <div class="row"><span>จำนวนคืน</span><b id="nn">-</b></div>
+    <div class="row"><span>จำนวนแมว</span><span class="step"><button id="m">−</button><b id="cats">1</b><button id="p">+</button></span></div>
+    <p class="msg" id="msg"></p>
+    <a class="cta off" id="go" target="_blank" rel="noopener">เลือกวันเช็คอินและเช็คเอาท์ก่อน</a>
+    <p class="note">สถานะห้องว่างอัปเดตโดยทางร้าน เมื่อกดปุ่ม ข้อความจองจะถูกใส่ในแชท LINE ให้ กดส่งได้เลย ทีมงานจะยืนยันอีกครั้ง</p>
+  </div>
+<div class="card sum" id="own" hidden>
+  <b>🔧 โหมดเจ้าของร้าน</b>
+  <p class="note" id="osel"></p>
+  <div class="orow"><button class="ob" onclick="adjust(-1)">มีคนจอง (−1 ห้อง)</button><button class="ob" onclick="adjust(1)">ยกเลิก (+1 ห้อง)</button></div>
+  <div class="orow"><button class="ob" onclick="setAll(0)">ปิดวัน (เต็ม)</button><button class="ob" onclick="setAll(DEFAULT_ROOMS)">เปิดว่างทั้งหมด</button></div>
+  <input id="opw" type="password" placeholder="รหัสผ่านแอดมิน" hidden style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--tan);background:var(--card);color:var(--ink);font:inherit;margin:4px 0 8px">
+  <p class="msg" id="omsg"></p>
+  <button class="ob pri" id="osave" onclick="save()" disabled>บันทึก</button>
+</div>
+</div>
+<script>
+const SKELETON="<!doctype html>\n"+document.documentElement.outerHTML;
+// ===== ข้อมูลห้องว่าง: "วันที่": จำนวนห้องที่เหลือ (0 = เต็ม) วันที่ไม่ได้ระบุ = ว่างเต็ม DEFAULT_ROOMS =====
+const LINE_ID="@774apjem", DEFAULT_ROOMS=5, LOW_AT=2;
+// วางลิงก์ Google Sheets (เผยแพร่เป็น CSV) ตรงนี้ เพื่อให้ห้องว่างอัปเดตอัตโนมัติ เว้นว่างไว้ = ใช้ข้อมูลในไฟล์นี้
+const SHEET_CSV="";
+// วางลิงก์ Web app ของ Google Apps Script ตรงนี้ เพื่อให้แอดมินแก้ห้องว่างจาก #admin ได้ทันที
+const API_URL="https://script.google.com/macros/s/AKfycbxsPUCsuKkx_tpAjcLlO4AvRYHbTMU2TXBXowxUtkeagVXRPbZRxtsUf7J4vc2sHOg/exec";
+const AV={};
+// ===========================================================================================
+const MONTHS=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+const DOW=["อา","จ","อ","พ","พฤ","ศ","ส"];
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const left=d=>{const k=key(d);return k in AV?AV[k]:DEFAULT_ROOMS};
+const fmt=d=>d.getDate()+" "+MONTHS[d.getMonth()]+" "+(d.getFullYear()+543);
+const today=new Date();today.setHours(0,0,0,0);
+const first=new Date(today.getFullYear(),today.getMonth(),1);
+let view=new Date(first),a=null,b=null,cats=1;
+const $=id=>document.getElementById(id);
+$("dow").innerHTML=DOW.map(x=>'<div class="dow">'+x+'</div>').join("");
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function nightsFull(s,e){for(let d=new Date(s);d<e;d=addDays(d,1))if(left(d)<=0)return true;return false}
+function render(){
+  $("title").textContent=MONTHS[view.getMonth()]+" "+(view.getFullYear()+543);
+  $("prev").disabled=view<=first;
+  const g=$("days");g.innerHTML="";
+  const start=view.getDay(),n=new Date(view.getFullYear(),view.getMonth()+1,0).getDate();
+  for(let i=0;i<start;i++){const p=document.createElement("div");p.className="pad";g.appendChild(p)}
+  for(let i=1;i<=n;i++){
+    const d=new Date(view.getFullYear(),view.getMonth(),i),L=left(d),btn=document.createElement("button");
+    let c="day",sub="";
+    if(d<today)c+=" past";
+    else if(L<=0){c+=" full";sub="เต็ม"}
+    else if(L<=LOW_AT){c+=" low";sub="เหลือ "+L}
+    if(owner&&d>=today)sub=L<=0?"เต็ม":"เหลือ "+L;
+    if(a&&b&&d>a&&d<b)c+=" inr";
+    if((a&&+d==+a)||(b&&+d==+b))c+=" sel";
+    btn.className=c;btn.innerHTML=i+"<small>"+sub+"</small>";
+    btn.onclick=()=>pick(d);g.appendChild(btn);
+  }
+  $("ci").textContent=a?fmt(a):"-";
+  $("co").textContent=b?fmt(b):"-";
+  const nn=a&&b?Math.round((b-a)/864e5):0;
+  $("nn").textContent=nn?nn+" คืน":"-";
+  $("cats").textContent=cats;
+  const go=$("go");
+  if(a&&b){
+    const t="สนใจจองห้องพักแมว\nเช็คอิน: "+fmt(a)+"\nเช็คเอาท์: "+fmt(b)+" ("+nn+" คืน)\nจำนวนแมว: "+cats+" ตัว";
+    go.href="https://line.me/R/oaMessage/"+LINE_ID+"/?"+encodeURIComponent(t);
+    go.className="cta";go.textContent="ส่งคำขอจองทาง LINE";
+  }else{
+    go.removeAttribute("href");go.className="cta off";
+    go.textContent=a?"เลือกวันเช็คเอาท์":"เลือกวันเช็คอินและเช็คเอาท์ก่อน";
+  }
+  renderOwner();
+}
+function pick(d){
+  const m=$("msg");m.textContent="";
+  if(d<today)return;
+  if(owner){if(a&&!b&&d>a)b=d;else{a=d;b=null}render();return}
+  if(a&&!b&&d>a){
+    if(nightsFull(a,d)){m.textContent="ช่วงนี้มีวันที่ห้องเต็ม กรุณาเลือกช่วงอื่น";return}
+    b=d;
+  }else{
+    if(left(d)<=0){m.textContent="วันนี้ห้องเต็ม กรุณาเลือกวันอื่น";return}
+    a=d;b=null;
+  }
+  render();
+}
+$("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+$("m").onclick=()=>{cats=Math.max(1,cats-1);render()};
+$("p").onclick=()=>{cats=Math.min(10,cats+1);render()};
+let owner=false,dirty=false;
+function nightsList(){if(!a)return[];const e=b||addDays(a,1),r=[];for(let d=new Date(a);d<e;d=addDays(d,1))r.push(new Date(d));return r}
+function apply(fn){
+  const ns=nightsList();
+  if(!ns.length){$("omsg").textContent="แตะวันที่ในปฏิทินก่อน";return}
+  $("omsg").textContent="";
+  ns.forEach(d=>{const k=key(d),v=Math.min(DEFAULT_ROOMS,Math.max(0,fn(left(d))));if(v>=DEFAULT_ROOMS)delete AV[k];else AV[k]=v});
+  dirty=true;render();
+}
+function adjust(n){apply(x=>x+n)}
+function setAll(v){apply(()=>v)}
+function renderOwner(){
+  $("own").hidden=!owner;if(!owner)return;
+  const n=nightsList().length;
+  $("osel").textContent=n?(b?"ช่วง "+fmt(a)+" ถึง "+fmt(b)+" ("+n+" คืน)":"คืนวันที่ "+fmt(a)):"แตะวันที่ในปฏิทิน แตะวันที่สองเพื่อเลือกเป็นช่วงคืน (ไม่นับวันเช็คเอาท์)";
+  $("osave").disabled=!dirty;
+  $("opw").hidden=!API_URL;
+}
+async function save(){
+  if(API_URL){
+    const pw=$("opw").value;if(!pw){$("omsg").textContent="ใส่รหัสผ่านแอดมินก่อน";return}
+    $("omsg").textContent="กำลังบันทึก...";
+    try{
+      const r=await fetch(API_URL,{method:"POST",body:JSON.stringify({password:pw,data:AV})});
+      const j=await r.json();
+      if(j.ok){dirty=false;renderOwner();$("omsg").textContent="บันทึกแล้ว ลูกค้าเห็นข้อมูลใหม่ทันที"}
+      else $("omsg").textContent=j.error==="auth"?"รหัสผ่านไม่ถูกต้อง":"บันทึกไม่สำเร็จ"
+    }catch(e){$("omsg").textContent="บันทึกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่"}
+    return;
+  }
+  const sorted=Object.fromEntries(Object.entries(AV).sort());
+  const html=SKELETON.replace(/const AV=\{[^\n]*\};/,()=>"const AV="+JSON.stringify(sorted)+";");
+  $("omsg").textContent="กำลังบันทึก...";
+  try{const art=await window.claude.use("artifact");if(!art)throw 0;await art.publish(html)}catch(e){
+    try{const u=URL.createObjectURL(new Blob([html],{type:"text/html"})),l=document.createElement("a");l.href=u;l.download="index.html";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);dirty=false;renderOwner();$("omsg").textContent="ดาวน์โหลดไฟล์ index.html ใหม่แล้ว นำไปลากวางทับใน Netlify (Drop new files) เพื่ออัปเดตหน้าลูกค้า"}catch(e2){$("omsg").textContent="บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง"}
+  }
+}
+function pd(s){s=(s||"").trim();let y,m,d,t;
+  if(t=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/)){y=+t[1];m=+t[2];d=+t[3]}
+  else if(t=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/)){y=+t[3];d=+t[1];m=+t[2];if(m>12){const x=d;d=m;m=x}}
+  else return null;
+  if(y>2400)y-=543;
+  const r=new Date(y,m-1,d);return r.getMonth()===m-1?r:null}
+async function loadSheet(){
+  if(!SHEET_CSV&&!API_URL)return;
+  try{
+    if(API_URL){
+      const r=await fetch(API_URL+(API_URL.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+      if(!r.ok)throw 0;
+      const j=await r.json();if(!j||typeof j!=="object")throw 0;
+      Object.keys(AV).forEach(k=>delete AV[k]);
+      Object.entries(j).forEach(([k,v])=>{v=parseInt(v,10);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&!isNaN(v))AV[k]=Math.max(0,Math.min(DEFAULT_ROOMS,v))});
+      render();return;
+    }
+    const r=await fetch(SHEET_CSV+(SHEET_CSV.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});
+    if(!r.ok)throw 0;
+    const n={};
+    (await r.text()).split(/\r?\n/).forEach(l=>{
+      const c=l.split(",").map(x=>x.replace(/^"|"$/g,"").trim());
+      const s=pd(c[0]);if(!s)return;
+      let e=pd(c[1]),v=parseInt(c[2],10);
+      if(isNaN(v)){if(e)return;v=parseInt(c[1],10)}
+      if(isNaN(v))return;
+      v=Math.max(0,Math.min(DEFAULT_ROOMS,v));
+      let d=new Date(s),i=0;
+      do{n[key(d)]=v;d=addDays(d,1);i++}while(e&&d<=e&&i<800);
+    });
+    Object.keys(AV).forEach(k=>delete AV[k]);Object.assign(AV,n);
+  }catch(e){$("msg").textContent="โหลดข้อมูลห้องว่างล่าสุดไม่ได้ ทางร้านจะยืนยันห้องอีกครั้งทางไลน์"}
+  render();
+}
+async function init(){
+  try{const u=await window.claude.use("user");owner=!!u&&((await u.isOwner())||(await u.canEdit()))}catch(e){owner=false}
+  if(location.hash==="#admin")owner=true;
+  if(SHEET_CSV&&!API_URL)owner=false;
+  render();
+  loadSheet();
+}
+addEventListener("hashchange",()=>{if(location.hash==="#admin"){owner=true;render()}});
+render();
+init();
+</script>
+</body>
+</html>
